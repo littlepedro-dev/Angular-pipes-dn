@@ -1,0 +1,110 @@
+<main class="pagina">
+  @if (evento; as ev) {
+    <section class="cartao">
+      <header class="cabecalho">
+        <span class="marca">AGENDA UNIJORGE</span>
+        <h1>Cadastro de Participante</h1>
+        <p>Evento: <strong>{{ ev.titulo | titulo }}</strong></p>
+        <p>{{ ev.data | date:'dd/MM/yyyy' }} · {{ ev.data | diasPara }}</p>
+        <p>{{ ev.data | date:"EEEE, d 'de' MMMM" }} · {{ ev.local | uppercase }}</p>
+        <p class="vagas" [class.esgotado]="lotado">
+          Vagas preenchidas: {{ participantes.length }} de {{ ev.vagas | number }}
+        </p>
+      </header>
+
+      @if (lotado) {
+        <p class="aviso">As vagas deste evento estão esgotadas.</p>
+      }
+
+      <form (ngSubmit)="salvar()" novalidate>
+        <div class="campo">
+          <label for="descricao">Descrição</label>
+          <input id="descricao" name="descricao" type="text"
+            [(ngModel)]="formulario.descricao"
+            (blur)="tocados.descricao = true"
+            [class.invalido]="tocados.descricao && !!erros.descricao"
+            [disabled]="lotado"
+            placeholder="Ex.: Maria Silva — aluna de Engenharia" />
+          @if (tocados.descricao && erros.descricao) {
+            <small class="erro">{{ erros.descricao }}</small>
+          }
+        </div>
+
+        <div class="campo">
+          <label for="email">E-mail</label>
+          <input id="email" name="email" type="email"
+            [(ngModel)]="formulario.email"
+            (blur)="tocados.email = true"
+            [class.invalido]="tocados.email && !!erros.email"
+            [disabled]="lotado"
+            placeholder="participante@exemplo.com" />
+          @if (tocados.email && erros.email) {
+            <small class="erro">{{ erros.email }}</small>
+          }
+        </div>
+
+        <div class="campo">
+          <label for="telefone">Telefone</label>
+          <input id="telefone" name="telefone" type="tel"
+            [(ngModel)]="formulario.telefone"
+            (blur)="tocados.telefone = true"
+            [class.invalido]="tocados.telefone && !!erros.telefone"
+            [disabled]="lotado"
+            placeholder="(71) 90000-0000" />
+          @if (tocados.telefone && erros.telefone) {
+            <small class="erro">{{ erros.telefone }}</small>
+          }
+        </div>
+
+        <div class="campo">
+          <label for="formaPagamento">Forma de pagamento</label>
+          <select id="formaPagamento" name="formaPagamento"
+            [(ngModel)]="formulario.formaPagamento"
+            (blur)="tocados.formaPagamento = true"
+            [class.invalido]="tocados.formaPagamento && !!erros.formaPagamento"
+            [disabled]="lotado">
+            <option value="">Selecione a forma de pagamento</option>
+            @for (forma of formas; track forma) {
+              <option [value]="forma">{{ forma | formaPagamento }}</option>
+            }
+          </select>
+          @if (tocados.formaPagamento && erros.formaPagamento) {
+            <small class="erro">{{ erros.formaPagamento }}</small>
+          }
+        </div>
+
+        <button type="submit" [disabled]="formularioInvalido || lotado">
+          Adicionar participante
+        </button>
+      </form>
+
+      <a class="voltar" routerLink="/eventos/novo">← Voltar para eventos</a>
+    </section>
+
+    <section class="lista-participantes">
+      <h2>Participantes inscritos</h2>
+
+      @for (p of participantes; track p.id) {
+        <article class="participante">
+          <span class="avatar">{{ p.descricao | iniciais }}</span>
+          <div class="dados">
+            <b [title]="p.descricao">{{ p.descricao | resumo:40 }}</b>
+            <p>{{ p.email | mascaraEmail }}</p>
+            <p>{{ p.telefone | telefone }} · {{ p.formaPagamento | formaPagamento }}</p>
+          </div>
+        </article>
+      } @empty {
+        <p class="vazio">Nenhum participante neste evento ainda.</p>
+      }
+    </section>
+  } @else {
+    <section class="cartao">
+      <h1>Evento não encontrado</h1>
+      <p>
+        Cadastre o evento primeiro. Os dados ficam só na memória: ao recarregar a
+        página (F5) eles são perdidos.
+      </p>
+      <a class="voltar" routerLink="/eventos/novo">← Ir para o cadastro de eventos</a>
+    </section>
+  }
+</main>
